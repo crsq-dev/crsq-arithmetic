@@ -2,6 +2,7 @@
 """
 
 from typing import Any
+import math
 from qiskit_aer import AerSimulator
 from qiskit import QuantumCircuit
 from qiskit.compiler import transpile
@@ -168,11 +169,13 @@ def run_circuit_and_check_many(qc: QuantumCircuit, expected_states: dict):
 
 def dump_statevector_raw(sv: Statevector, eps=1.0e-6):
     """ dump statevector using complex values for the phase """
-    for k, z in sorted(sv.to_dict().items()):
+    nb = int(math.log2(len(sv.data)))
+    for k, z in enumerate(sv.data):
         r = abs(z)
         if r > eps:
+            binstr = bin(k + (1<<nb))[-nb:]
             # we return the inverse to the original v
-            print(f"{k} : z={z:19.6f}")
+            print(f"{k:20d}({binstr}) : z={z:19.6f}")
 
 def dump_statevector_polar(sv: Statevector, eps=1.0e-6):
     """ dump statevector using polar expression for the phase """
