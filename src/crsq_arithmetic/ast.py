@@ -163,6 +163,9 @@ class Constant(Value):
         """custom operator implementation  for /"""
         new_node = self.scope._create_cdiv(self, right)
         return new_node
+    
+    def __repr__(self):
+        return f"Constant(value={self.value}, total_bits={self.total_bits}, fraction_bits={self.fraction_bits}, signed={self.signed})"
 
 
 class QuantumValue(Value):
@@ -323,6 +326,9 @@ class Register(QuantumValue):
         self.last_set_value = new_value
         self.min_value = int(min(self.min_value, value))
         self.max_value = int(max(self.max_value, value))
+    
+    def __repr__(self):
+        return f"Register(register={self.register}, fraction_bits={self.fraction_bits}, signed={self.signed}, min_value={self.min_value}, max_value={self.max_value})"
 
 
 class BinaryOp(Operator):
@@ -334,6 +340,9 @@ class BinaryOp(Operator):
         self.right = right
         self.scope.add_operator_node(self)
 
+    def __repr__(self):
+        return f"total_bits={self.total_bits}, fraction_bits={self.fraction_bits}, signed={self.signed}, min_value={self.min_value}, max_value={self.max_value}, register={self.register}"
+
 
 class UnaryOp(Operator):
     """Unary operator"""
@@ -342,6 +351,9 @@ class UnaryOp(Operator):
         super().__init__(scope)
         self.operand = operand
         self.scope.add_operator_node(self)
+
+    def __repr__(self):
+        return f"total_bits={self.total_bits}, fraction_bits={self.fraction_bits}, signed={self.signed}, min_value={self.min_value}, max_value={self.max_value}, register={self.register}"
 
 
 def _make_dagger_gate(gate: Gate) -> Gate:
@@ -597,6 +609,9 @@ class IAdd(BinaryOp):
         qc.append(inv_gate, self.register[:] + carry1[:])
         self.scope.free_temp_register(carry1)
 
+    def __repr__(self):
+        return f"IAdd({BinaryOp.__repr__(self)})"
+
 
 class ISub(BinaryOp):
     """In-place subtraction node.
@@ -621,7 +636,7 @@ class ISub(BinaryOp):
         if not left.fraction_bits == right.fraction_bits:
             raise ValueError(
                 "Fractional bits do not match: "
-                + f"left={left.fraction_bits}, right={right.fraction_bits}"
+                + f"left={left}, right={right}"
             )
         if not left.total_bits >= right.total_bits:
             raise ValueError(
@@ -857,6 +872,9 @@ class ISub(BinaryOp):
         qc.append(inv_gate, self.right.register[:] + self.register[:] + carry1[:])
         self.scope.free_temp_register(carry1)
 
+    def __repr__(self):
+        return f"ISub({BinaryOp.__repr__(self)})"
+
 
 class Sub(BinaryOp):
     """out-of-place subtraction node.
@@ -942,6 +960,9 @@ class Sub(BinaryOp):
             + carry1[:],
         )
         self.scope.free_temp_register(carry1)
+
+    def __repr__(self):
+        return f"Sub({BinaryOp.__repr__(self)})"
 
 
 class Multiply(BinaryOp):
@@ -1048,6 +1069,9 @@ class Multiply(BinaryOp):
         )
         self.scope.free_temp_register(carry2)
         self.scope.free_temp_register(carry1)
+
+    def __repr__(self):
+        return f"Multiply({BinaryOp.__repr__(self)})"
 
 
 class Divide(BinaryOp):
@@ -1184,6 +1208,8 @@ class Divide(BinaryOp):
         )
         self.scope.free_temp_register(carry)
 
+    def __repr__(self):
+        return f"Divide({BinaryOp.__repr__(self)})"
 
 class Absolute(UnaryOp):
     """Absolute value node.
@@ -1253,6 +1279,8 @@ class Absolute(UnaryOp):
         qc.append(inv_gate, self.register[:] + self.sign_register[:] + carry[:])
         self.scope.free_temp_register(carry)
 
+    def __repr__(self):
+        return f"Absolute({UnaryOp.__repr__(self)})"
 
 class Square(UnaryOp):
     """Square node.
@@ -1356,6 +1384,9 @@ class Square(UnaryOp):
         self.scope.free_temp_register(carry2)
         self.scope.free_temp_register(carry1)
 
+    def __repr__(self):
+        return f"Square({UnaryOp.__repr__(self)})"
+
 
 class SquareRoot(UnaryOp):
     """Square root node.
@@ -1452,6 +1483,8 @@ class SquareRoot(UnaryOp):
         )
         self.scope.free_temp_register(carry)
 
+    def __repr__(self):
+        return f"SquareRoot({UnaryOp.__repr__(self)})"
 
 class _ScopeImp(Scope):
     """Scope implementation"""
