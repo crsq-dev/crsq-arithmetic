@@ -123,7 +123,7 @@ def unsigned_adder(qc: QuantumCircuit, ar: QuantumRegister,
 
         k = 0
         qc.append(bb.ihcarry_gate(), [ar[k], br[k], cr[k]])
-        qc.append(bb.qsum_gate(), [cr[k], ar[k], br[k]])
+        qc.append(bb.qhsum_gate(), [ar[k], br[k]])
     else:
         k = 0
         bb.hcarry(qc, ar[k], br[k], cr[k])
