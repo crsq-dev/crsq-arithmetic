@@ -1130,6 +1130,10 @@ class Divide(BinaryOp):
 
         self.register = QuantumRegister(bits=quotient_bits, name=f"qq{alias_serial}")
 
+    def _print_register(self, reg: QuantumRegister):
+        names = ','.join([ f"{bit}" for bit in reg])
+        print(f"{reg.name}: {names}")
+
     def emit_circuit(self):
         if not (
             isinstance(self.left, QuantumValue) and isinstance(self.right, QuantumValue)
@@ -1146,6 +1150,11 @@ class Divide(BinaryOp):
             )
         if self.scope.use_gates:
             if self.scope.use_cdk_divider:
+                # print("Using CDK divider gate.")
+                # self._print_register(self.left.register)
+                # self._print_register(self.zz_register)
+                # self._print_register(self.right.register)
+                # self._print_register(carry)
                 qc.append(
                     ari.unsigned_cdk_divider_gate(
                         self.left.total_bits, self.right.total_bits
