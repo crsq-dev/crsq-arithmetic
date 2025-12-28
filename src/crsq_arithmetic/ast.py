@@ -1130,9 +1130,9 @@ class Divide(BinaryOp):
 
         self.register = QuantumRegister(bits=quotient_bits, name=f"qq{alias_serial}")
 
-    def _print_register(self, reg: QuantumRegister):
+    def _print_register(self, label: str, reg: QuantumRegister):
         names = ','.join([ f"{bit}" for bit in reg])
-        print(f"{reg.name}: {names}")
+        print(f"{label}: {reg.name}: {names}")
 
     def emit_circuit(self):
         if not (
@@ -1151,10 +1151,10 @@ class Divide(BinaryOp):
         if self.scope.use_gates:
             if self.scope.use_cdk_divider:
                 # print("Using CDK divider gate.")
-                # self._print_register(self.left.register)
-                # self._print_register(self.zz_register)
-                # self._print_register(self.right.register)
-                # self._print_register(carry)
+                # self._print_register("left", self.left.register)
+                # self._print_register("zz", self.zz_register)
+                # self._print_register("right", self.right.register)
+                # self._print_register("carry", carry)
                 qc.append(
                     ari.unsigned_cdk_divider_gate(
                         self.left.total_bits, self.right.total_bits
@@ -1538,6 +1538,7 @@ class _ScopeImp(Scope):
 
     def allocate_temp_register(self, num_bits: int, label="tmp") -> QuantumRegister:
         """Allocate temporary register from bits in the heap"""
+        # print("Allocating temp register ", label, "on scope : ", self)
         bits = self.reg_set.allocate_temp_bits(num_bits)
         label = f"{label}{self.issue_serial(label)}"
         reg = QuantumRegister(name=label, bits=bits)
@@ -1545,6 +1546,7 @@ class _ScopeImp(Scope):
 
     def free_temp_register(self, reg: QuantumRegister):
         """Return allocated register to the heap"""
+        # print("Freeing temp register ", reg.name, "on scope : ", self)
         self.reg_set.free_temp_bits(reg[:])
 
     def allocate_ancilla_register(self, num_bits: int, label="anc") -> QuantumRegister:
